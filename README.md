@@ -47,3 +47,7 @@ If you want help, open the extracted project in a coding agent on your Windows c
 > Help me run Talk to Me as it is. Read AGENTS.md and README.md, check the prerequisites, explain the downloads and use the documented setup. Walk me through Preview and the three-line selection test. Use only the example text. Leave the source and my system settings unchanged.
 
 [Troubleshooting and customization prompts](CUSTOMIZE.md#optional-agent-prompts) · [Capture behavior](capture/README.md) · [Third-party sources](THIRD_PARTY.md)
+
+## License
+
+The original Talk to Me code and documentation are available under the [MIT License](https://github.com/j8sf3bk1d/Talk-to-Me/blob/main/LICENSE). The runtime, models and pronunciation data downloaded during setup have [separate terms](THIRD_PARTY.md).

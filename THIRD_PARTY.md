@@ -37,4 +37,4 @@ dictionary, voice table, data file or linked library. Before shipping an
 installer, binary or model mirror, inventory the exact artifacts, verify how
 the native components were built, and review applicable notices, license
 texts and source availability. Review generated audio separately before
-sharing it. This inventory does not assign a license to the reader.
+sharing it. The reader's MIT license covers its original code and documentation.
