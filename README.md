@@ -2,7 +2,7 @@
 
 Highlight text in a Windows app and press **Ctrl+Alt+R** to hear it. Press it again to stop. To read the whole document from the beginning, press **Ctrl+Alt+D**.
 
-Talk to Me runs on your PC and works offline after setup. Pick from 12 English voices and six speeds, from 0.75× to 2×. The app remembers your choices.
+Talk to Me runs on your PC and works offline after setup. Pick from 12 English voices and six speeds, from 0.75× to 2×. Adjust the volume or mute the reader while it speaks. The app remembers your choices.
 
 **[Listen to all 12 voices](https://www.talktometts.com/#voices)** at 1×, 1.5× or 2× in your browser.
 

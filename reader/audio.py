@@ -31,6 +31,18 @@ class Speaker:
     def __init__(self):
         self.device = PTR()
         self.pending = deque()
+        self.volume = 100
+
+    def set_volume(self, percent):
+        if type(percent) is not int or not 0 <= percent <= 100:
+            raise ValueError("Volume must be between 0 and 100.")
+        self.volume = percent
+        if self.device:
+            # Use the open stream handle, never a device ID or the system mixer.
+            level = round(percent * 0xffff / 100)
+            result = winmm.waveOutSetVolume(self.device, DWORD(level | (level << 16)))
+            if result and not (result == 8 and percent == 100):  # MMSYSERR_NOTSUPPORTED
+                raise OSError("Can't set playback volume. Try 100% or another audio output.")
 
     def enqueue(self, pcm: bytes):
         if not pcm or len(pcm) % 2:
@@ -38,6 +50,7 @@ class Speaker:
         if not self.device:
             fmt = Format(1, 1, 24000, 48000, 2, 16, 0)
             check(winmm.waveOutOpen(c.byref(self.device), -1, c.byref(fmt), 0, 0, 0))
+            self.set_volume(self.volume)
         header = Header(pcm, len(pcm))
         args = self.device, c.byref(header), c.sizeof(header)
         check(winmm.waveOutPrepareHeader(*args))

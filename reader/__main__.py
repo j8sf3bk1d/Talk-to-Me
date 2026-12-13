@@ -22,11 +22,18 @@ FONT = "Segoe UI"
 def preferences():
     try:
         data = json.loads(PREFS.read_text(encoding="utf-8"))
-        if data["voice"] in VOICES and type(data["speed"]) in (int, float) and data["speed"] in SPEEDS:
-            return data["voice"], data["speed"]
-    except (OSError, KeyError, TypeError, ValueError):
-        pass
-    return ("Heart (US)" if "Heart (US)" in VOICES else "Rosie"), 2
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    voice, speed, volume = data.get("voice"), data.get("speed"), data.get("volume")
+    if not isinstance(voice, str) or voice not in VOICES:
+        voice = "Heart (US)" if "Heart (US)" in VOICES else "Rosie"
+    if type(speed) not in (int, float) or speed not in SPEEDS:
+        speed = 2
+    if type(volume) is not int or not 1 <= volume <= 100:
+        volume = 100
+    return voice, speed, volume, data.get("muted") is True
 
 
 class Reader:
@@ -35,7 +42,9 @@ class Reader:
         self.keys = Hotkeys()
         self.session = Session(Renderer(), Speaker())
         self.state = None
-        self.voice, self.speed = preferences()
+        self.voice, self.speed, self.volume, self.muted = preferences()
+        self.session.speaker.set_volume(0 if self.muted else self.volume)
+        self.save_timer = None
         self.build()
         self.update()
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -97,7 +106,25 @@ class Reader:
             self.speeds.append(b)
         self.paint_speed()
 
-        tk.Frame(row(20), height=1, bg=LINE).pack(fill="x")
+        volume_row = row(14)
+        label(volume_row, "Volume", bold=True).pack(side="left")
+        self.mute = button(volume_row, "Mute", self.toggle_mute)
+        self.mute.configure(width=8, pady=round(4 * scale))
+        self.mute.pack(side="right")
+        self.level = label(volume_row, "", 10, TEAL, True, width=5, anchor="e")
+        self.level.pack(side="right", padx=(0, round(10 * scale)))
+        self.volume_var = tk.IntVar(root, 0 if self.muted else self.volume)
+        self.slider = tk.Scale(volume_row, from_=0, to=100, orient="horizontal", variable=self.volume_var,
+                               showvalue=False, takefocus=True, resolution=1,
+                               bg=TEAL, activebackground="#004f48", troughcolor=LINE,
+                               bd=0, highlightbackground=BG, highlightcolor=TEAL,
+                               sliderrelief="flat", sliderlength=round(14 * scale),
+                               width=round(12 * scale), repeatinterval=60)
+        self.slider.pack(side="left", fill="x", expand=True, padx=(round(14 * scale), 0))
+        self.paint_volume()
+        self.volume_var.trace_add("write", self.adjust_volume)
+
+        tk.Frame(row(14), height=1, bg=LINE).pack(fill="x")
         for mode, name in (("selection", "Read selection"), ("document", "Read document"),
                            ("pause", "Pause or resume")):
             line = row(13 if mode == "selection" else 6)
@@ -123,11 +150,42 @@ class Reader:
     def choose(self, voice, speed):
         self.voice, self.speed = voice, speed
         self.paint_speed()
+        self.save_preferences()
+
+    def save_preferences(self):
+        if self.save_timer is not None:
+            self.root.after_cancel(self.save_timer)
+            self.save_timer = None
         try:
             PREFS.parent.mkdir(exist_ok=True)
-            PREFS.write_text(json.dumps({"voice": voice, "speed": speed}), encoding="utf-8")
+            data = {"voice": self.voice, "speed": self.speed,
+                    "volume": self.volume, "muted": self.muted}
+            PREFS.write_text(json.dumps(data), encoding="utf-8")
         except OSError:
             self.session.status = "Settings could not be saved."
+
+    def paint_volume(self):
+        self.level.configure(text=f"{0 if self.muted else self.volume}%")
+        self.mute.configure(text="Unmute" if self.muted else "Mute")
+
+    def adjust_volume(self, *_):
+        level = self.volume_var.get()
+        if level == (0 if self.muted else self.volume):
+            return
+        self.muted = level == 0
+        if level:
+            self.volume = level
+        self.paint_volume()
+        try:
+            self.session.speaker.set_volume(level)
+        except OSError as exc:
+            self.session.stop(str(exc), True)
+        if self.save_timer is not None:
+            self.root.after_cancel(self.save_timer)
+        self.save_timer = self.root.after(250, self.save_preferences)
+
+    def toggle_mute(self):
+        self.volume_var.set(self.volume if self.muted else 0)
 
     def paint_speed(self):
         for rate, btn in zip(SPEEDS, self.speeds):
@@ -172,9 +230,12 @@ class Reader:
             if session.failed:
                 self.root.deiconify()
                 self.root.bell()
-        self.root.after(15, self.update)
+        self.update_timer = self.root.after(15, self.update)
 
     def close(self):
+        self.root.after_cancel(self.update_timer)
+        if self.save_timer is not None:
+            self.save_preferences()
         self.session.stop()
         self.keys.close()
         if self.session.renderer:
