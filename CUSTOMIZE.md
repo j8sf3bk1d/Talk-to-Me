@@ -1,11 +1,11 @@
-# Make the reader yours
+# Try Talk to Me in your favorite app
 
-First try the controls. Voice and speed changes survive a restart. The [listening page](README.md#compare-recordings) lets you compare voices on the same words. Its notes and shortlist stay separate from reader settings.
+Choose a voice and speed in Talk to Me. Click **Preview** to hear them. Stars on the [listening page](README.md#compare-recordings) help you keep track of favorites. They don’t change the voice in the app.
 
 ## First five minutes
 
-1. Follow [setup](README.md#first-setup). Close duplicate instances. In **Preview**, confirm you hear the train sentence. Try a slower speed if needed.
-2. Paste these three lines into a new, unsaved document in the target app. Use only test text.
+1. [Set up Talk to Me](README.md#first-setup) and open **Talk to Me.cmd**.
+2. In the app you want to try, paste these lines into a blank document.
 
    ```text
    First stop, Oak Street.
@@ -13,25 +13,27 @@ First try the controls. Voice and speed changes survive a restart. The [listenin
    Last stop, Harbor Road.
    ```
 
-3. Select only the middle line and press **Ctrl+Alt+R**. Expect just those words. Let playback finish. Leave the selection and press **Ctrl+Alt+D**. Expect all three lines in order. Try pause, resume and stop on a longer sample.
-4. Clear the selection and repeat the selection command. Expect an informative failure with no speech. If the provider exposes the wrong text, record the app version and failing step. Use **Read clipboard** after deliberately copying a safe passage.
-5. If reporting a problem, name the app, shortcut, voice, speed and what happened on this example. Keep machine details, source text, file paths and screenshots private.
+3. Highlight the middle line and press **Ctrl+Alt+R**. You should hear just the sentence about the blue train.
+4. Let it finish. Keep the line highlighted and press **Ctrl+Alt+D**. You should hear all three lines in order.
+5. Click once to clear the selection and press **Ctrl+Alt+R**. The reader should ask you to select text and stay silent.
+
+If you report a problem, tell us which app and shortcut you used, what you heard and which step went wrong. Leave out private text, screenshots, file paths and machine details.
 
 ## Optional agent prompts
 
-For [setup only](README.md#start-with-an-agent), start with the README prompt. To go further, open this folder in your preferred coding agent and choose one task. Use the sample above even if the problem appeared in a private document.
+For [setup help](README.md#start-with-an-agent), use the prompt in the README. For other tasks, open the project folder in your coding agent and pick a prompt below.
 
 **Diagnose a slow selection**
 
-> Read AGENTS.md and capture/README.md. Ctrl+Alt+R sometimes times out in my browser. Help me reproduce it with the three-line sample on a local test page. Explain how to tell a capture delay from a speech delay. Keep my tabs, clipboard and files private. Report what you could verify before suggesting any code changes.
+> Ctrl+Alt+R sometimes times out in my browser. Use the three-line sample on a local test page. Is the delay in getting the text or generating speech? Leave my tabs, clipboard and documents alone.
 
 **Choose a voice**
 
-> Help me run the local comparison page. I want to compare the same paragraph at 2× across voices, then try my favorite at a slower speed in Preview. Show me how to save my choice in the app without editing code or reading my notes.
+> Open the voice comparison page. Show me how to compare voices at 2× and try my favorite at a slower speed in the app.
 
 **Change a shortcut**
 
-> Read AGENTS.md and CUSTOMIZE.md. Ctrl+Alt+R conflicts with another app. Help me pick an unused shortcut and update my local copy. Keep the displayed shortcut and documentation in sync. Verify the new binding, the conflict warning and stop behavior. Preserve other changes and show me how to undo yours.
+> Ctrl+Alt+R conflicts with another app. Help me pick a free shortcut. Update my local copy, the label and the docs. Check that I can start and stop reading with the new keys, then show me how to undo the change.
 
 ## Where to change things
 
@@ -51,4 +53,7 @@ Run these from PowerShell in the project folder after setup.
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The second command includes local model synthesis. Live desktop tests skip by default. For the reader integration test, close Talk to Me and set `$env:TEST_READER_DESKTOP = '1'` in a fresh PowerShell window before running the suite. It registers shortcuts temporarily and submits silent audio to the default output. Close that PowerShell window afterwards. Follow [capture checks](capture/README.md#checks) for the desktop editor fixture. After C# edits, rebuild with `.venv\Scripts\python.exe -m capture.build`.
+The first command checks the reader. The second also generates speech locally. Both skip live desktop tests by default.
+
+- **Playback and shortcuts** — Close Talk to Me. Open a new PowerShell window, set `$env:TEST_READER_DESKTOP = '1'` and run the second command. The test registers the shortcuts and sends silence to your default audio device. Close that PowerShell window afterward.
+- **Text capture** — Follow the [editor test instructions](capture/README.md#checks). After C# edits, rebuild with `.venv\Scripts\python.exe -m capture.build`.

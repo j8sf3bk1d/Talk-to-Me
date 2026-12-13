@@ -1,24 +1,37 @@
 # Listening on Windows
 
-1. Open **Talk to Me.cmd** from the project folder after [setup](../README.md). Wait for **Ready**.
-2. Click **Preview** to hear **Heart (US)** at **2×** on first use. Stop before switching voice or rate. Later launches remember your choices. With only KittenTTS installed, the default is Rosie. Rates are relative to each voice, so compare 1.5× and 1.75× as well.
-3. Minimize the reader. Highlight a passage and press **Ctrl+Alt+R**. To start at the beginning of the focused text area instead, use **Ctrl+Alt+D**. You can leave a selection in place.
-4. Press **Ctrl+Alt+P** to pause or resume. Press either reading shortcut again to stop, including during startup. The window also offers Pause and Stop. Closing it ends playback and releases the shortcuts.
+After [setup](../README.md#first-setup), open **Talk to Me.cmd**. Wait for **Ready** and click **Preview**. Stop playback to change the voice or speed. The reader saves both choices.
 
-If you see **Unavailable**, another app has registered that shortcut. Close any duplicate reader. Global shortcuts can replace app-specific actions such as Outlook's meeting reply while the reader is open.
+## Read a passage
 
-## Getting the right text
+Highlight the words you want to hear and press **Ctrl+Alt+R**. If you haven’t selected anything, the reader asks you to highlight a passage.
 
-- Click in the body first. A focused address bar or search box can be its own document. Pages may include navigation, and a PDF may expose only some pages or no text at all.
-- An empty selection never expands into a document. If the source does not cooperate, copy just the desired text and use **Read clipboard**. It reads the current clipboard, which might be older than expected if the copy failed.
-- Capture rejects password-marked controls and text above 100,000 UTF-16 units. Accessibility metadata can be incomplete. Keep sensitive content out of shared listening environments.
-- For a long selection the reader first asks Windows for the whole passage, allowing up to eight seconds. It then generates speech one phrase at a time and queues up to two more while you listen. It skips image placeholders. Captions or descriptions supplied as text can be spoken. It does not read pixels.
-- English is the first supported language. Scans need an accessible text layer. Abbreviations, code, symbols and line wrapping may sound uneven.
+- **Pause or resume** with **Ctrl+Alt+P**.
+- **Stop** with either read shortcut or the Stop button. This works even while the reader is getting the text.
+- **Switch passages** by stopping first, then highlighting the new passage and pressing **Ctrl+Alt+R**. If the last passage has finished, just highlight and press once.
 
-## Local state and recovery
+## Read a document
 
-**Switching selections** — If the reader is still starting, paused or speaking, Ctrl+Alt+R stops it. Press again to read the new highlight. Once playback has finished, one press starts the next selection.
+Click in the body of the document and press **Ctrl+Alt+D**. The reader starts at the beginning, even if you’ve selected a few words. If you click in a search box or the address bar, you’ll get the text in that box.
 
-**Text capture timed out** — Even a short highlight can be slow on a complex browser page. Keep the tab and highlight steady and retry once. If it happens again, copy the passage yourself and click **Read clipboard**. Slow captures and timeouts leave [timing details](../capture/README.md#slow-selections) in `.cache/capture.log` when writable. The file contains no reading text, URLs or window titles. You can delete it at any time.
+Windows gets the text from the app you’re using. Web pages sometimes include menus. Some PDF viewers share just the current page. Scans need a text layer. Talk to Me skips images and reads any captions included in the text.
 
-Only the selected voice and rate are saved to `.cache/preferences.json`. The app saves no reading history or audio. For output problems, check the default playback device and restart. For missing files, rerun setup. If setup reports an incomplete pack, close the reader, move the named pack folder out of `.cache/voices` and rerun setup. Keep the old folder until Preview works. See the [pack sources](../THIRD_PARTY.md).
+For long passages, Talk to Me gets the whole selection first. It then speaks one phrase at a time and prepares up to two more as you listen. The limit per read is 100,000 UTF-16 units, roughly 100,000 characters of English prose.
+
+## If something goes wrong
+
+| What you see or hear | What to try |
+|---|---|
+| **Unavailable** next to a shortcut | Close any second copy of Talk to Me. Another app might be using the same keys. |
+| A shortcut in another app stops working | Close Talk to Me to release its shortcuts. For example, Outlook also uses Ctrl+Alt+R. |
+| **Text capture timed out** | Windows took more than eight seconds to return the text. Keep the same tab and selection, then try once more. Even a short selection can take time on a busy page. |
+| Missing words, extra menus or another timeout | Copy just the passage you want and click **Read clipboard**. Check that the copy worked first or you’ll hear the previous clipboard contents. |
+| No sound | Check the default Windows playback device. Restart Talk to Me and try **Preview**. |
+| Setup fails or the reader won’t open | Open PowerShell in the project folder and run `.\Setup.cmd` to see the error. Check that Windows can find `uv` and that Python 3.12 includes Tk. |
+| Setup reports an incomplete voice pack | Close the reader. Move the named folder out of `.cache/voices` and run setup again. Keep the old copy until Preview works. See [voice pack sources](../THIRD_PARTY.md). |
+
+## What stays on your PC
+
+The reader saves your voice and speed in `.cache/preferences.json`. Slow reads and timeouts go in [a small timing log](../capture/README.md#slow-selections) at `.cache/capture.log`. You can delete the log. It contains no selected text, URLs or window titles.
+
+The reader skips fields that apps mark as passwords. Some apps leave that flag off. Check what you’ve selected before playing sensitive text aloud.

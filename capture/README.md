@@ -1,10 +1,10 @@
 # Foreground text capture
 
-Run `python -m capture.build` from the repo root on x64 Windows. This compiles
-`Capture.cs` into `build/Capture.exe` using the .NET Framework compiler and
-UI Automation assemblies that ship with Windows. Rebuild after helper changes.
+Setup builds `build/Capture.exe` with the .NET Framework compiler and Windows
+UI Automation. After editing `Capture.cs`, run `.venv\Scripts\python.exe -m capture.build`
+from the project folder.
 
-Save the foreground window handle at shortcut time. Call
+Save the active window handle when the user presses the shortcut. Call
 `capture.read("selection", hwnd)` or `capture.read("document", hwnd)` on
 a worker thread. The result is stripped Unicode text. A `RuntimeError`
 contains a user-facing recovery message and excludes the source text.
@@ -23,15 +23,12 @@ uses the clipboard, saves text or opens a network connection.
   document. Document mode requests the control's entire text range even if
   only a few words are highlighted. Focus the body of a page first. A search
   box or address field is itself an editor.
-- Capture rejects password-marked controls in the focus path, changed
-  foreground windows, focus changes detected during the read, over 100,000
-  UTF-16 code units, and providers that exceed the eight-second timeout.
-  The window handle cannot detect a switch within the same window before the
-  helper first observes focus.
-- The app supplying the text controls password flags, reading order and
-  availability. A browser may include page navigation in its document range.
-  For unsupported apps, scans, elevated processes or ambiguous reading order,
-  explicitly copy a safe passage and choose **Read clipboard**.
+- The helper stops if it detects a focus change or a password field.
+  It can miss a switch within the same window before its first focus check.
+  The size limit is 100,000 UTF-16 code units. The timeout is eight seconds.
+- Each app decides which text Windows gets, in what order and which fields
+  it marks as passwords. If the reader misses text or reads extra menus,
+  copy the passage yourself and click **Read clipboard**.
 
 ## Slow selections
 
@@ -39,8 +36,9 @@ On a complex page, resolving focus and walking the accessibility tree can
 take seconds even for one word. The helper [batches properties](https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/caching-in-ui-automation-clients)
 within each request. Its timeout covers capture alone. Speech comes afterwards.
 
-For requests lasting at least a second and for timeouts, the wrapper writes
-one line to `.cache/capture.log` when possible. It starts over at 32 KiB.
+The wrapper logs timeouts and reads that take at least one second in
+`.cache/capture.log`. It starts over at 32 KiB. If the file isn’t writable,
+the reader skips logging.
 The mode, helper outcome and elapsed time in milliseconds come first.
 The remaining fields are the times each step **started** since helper startup.
 For example, `focus=6 ancestors=912 pattern=3130` means about 2.2 seconds

@@ -1,6 +1,6 @@
 # Third-party components
 
-This source tree contains the reader and its setup instructions. Setup installs
+Setup installs
 the speech runtime into `.venv` and fetches voice packs into `.cache/voices`.
 Windows, the .NET Framework compiler, Python with Tk and uv are separate
 prerequisites. The gallery and sample audio are generated locally.
@@ -32,9 +32,10 @@ when updating either pack.
 ## Before redistributing files
 
 Keep the virtual environment, caches, builds and generated recordings out of
-a source-only copy. A model card alone does not establish terms for every
-dictionary, voice table, data file or linked library. Before shipping an
-installer, binary or model mirror, inventory the exact artifacts, verify how
-the native components were built, and review applicable notices, license
-texts and source availability. Review generated audio separately before
-sharing it. The reader's MIT license covers its original code and documentation.
+a source-only copy. Before sharing an installer, binary or model archive,
+check the terms for each library, dictionary, voice table and data file.
+Check how the native libraries were built and which notices, license texts
+and source files you need to provide. Review generated audio separately
+before sharing it.
+
+The reader’s MIT license covers its original code and documentation.

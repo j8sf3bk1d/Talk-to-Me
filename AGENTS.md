@@ -1,13 +1,18 @@
 # Working on Talk to Me
 
-Start with README.md and CUSTOMIZE.md. The reader works as shipped. Choose the smallest path that matches the request.
+Read README.md and CUSTOMIZE.md first. If the listener just wants to run the app, leave the code alone.
 
-1. **Listen.** Check Windows x64, uv, Python with Tk and the .NET Framework compiler. Explain setup downloads. Use Setup.cmd and Talk to Me.cmd. Walk through Preview and the three-line check. Stop there for a setup request. Voice and speed are built-in settings.
-2. **Diagnose.** Separate setup, capture, synthesis and playback. Check the relevant guide and reproduce with synthetic text. A remote or headless session cannot verify desktop focus or speaker output. Say which checks remain.
-3. **Adapt.** For a requested change, use the file map in CUSTOMIZE.md. Check the current behavior, preserve local edits and explain verification and rollback.
+- **Setup** — Check Windows x64, uv, Python 3.12 with Tk and the .NET Framework compiler. Explain the downloads and run Setup.cmd. Open Talk to Me.cmd and guide the listener through Preview and the three-line test.
+- **Troubleshooting** — Find out where the problem starts. Check setup, text capture, speech generation and playback in that order. Say which steps you tested. You need a Windows desktop to check focus and hotkeys.
+- **Code changes** — Use the file map in CUSTOMIZE.md. Check the current behavior, preserve local edits and test your change. Update the instructions and explain how to undo the change.
 
-- Keep document text local. Use explicit actions, never silently widen a selection to a document, and preserve the password, focus, size and timeout checks in capture/.
-- Use synthetic input for tests. Do not inspect a person's desktop, clipboard, documents, listening notes or voice preferences to diagnose a problem without their direction.
-- Keep the default install reproducible. Review model URLs, digests, pinned dependencies and uv.lock together before changing them. Keep caches, generated WAVs, the comparison page and build products out of Git.
-- Prefer one small change with a focused check. Run the relevant tests in CUSTOMIZE.md and update the matching instructions. Keep host details and absolute paths out of public reports. Describe only the compatibility you verified.
-- Leave system settings, startup, remote publication and background services alone unless the user requests them.
+## Keep the listener in control
+
+- Use sample text for tests. Leave personal documents, the desktop, clipboard, voice preferences and listening notes alone unless the listener asks you to use them.
+- Keep speech local. Read only on request. Never turn an empty selection into a document read. Keep the focus, password, size and timeout checks in capture/.
+- When changing dependencies, review the model URLs, checksums, package versions and uv.lock together. Keep caches, generated audio, the comparison page and build files out of Git.
+- Leave machine details and local paths out of public reports. Ask before changing system settings, adding startup tasks or services, or publishing anything.
+
+## Writing
+
+Use everyday words. Lead with what the reader wants to do. Give the steps, say what happens and explain how to recover from common problems. Skip sales pitches and rhetorical contrasts. Keep limits specific and put them where they matter.
