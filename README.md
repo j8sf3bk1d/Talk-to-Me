@@ -4,7 +4,7 @@ Highlight text in a Windows app and press **Ctrl+Alt+R** to hear it. Press it ag
 
 Talk to Me runs on your PC and works offline after setup. Pick from 12 English voices and six speeds, from 0.75× to 2×. The app remembers your choices.
 
-**[Listen to all 12 voices](https://talk-to-me-tts.pages.dev/#voices)** at 1×, 1.5× or 2× in your browser.
+**[Listen to all 12 voices](https://www.talktometts.com/#voices)** at 1×, 1.5× or 2× in your browser.
 
 ## First setup
 
