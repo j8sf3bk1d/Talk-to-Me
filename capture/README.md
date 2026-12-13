@@ -37,7 +37,7 @@ take seconds even for one word. The helper [batches properties](https://learn.mi
 within each request. Its timeout covers capture alone. Speech comes afterwards.
 
 The wrapper logs timeouts and reads that take at least one second in
-`.cache/capture.log`. It starts over at 32 KiB. If the file isn’t writable,
+`.cache/capture.log`. It starts over before a new entry would exceed 32 KiB. If the file isn’t writable,
 the reader skips logging.
 The mode, helper outcome and elapsed time in milliseconds come first.
 The remaining fields are the times each step **started** since helper startup.
@@ -49,12 +49,12 @@ are accepted. No raw diagnostic stream, handles, titles or text are saved.
 
 ## Checks
 
-Run `python -m unittest discover -s tests -p test_capture.py -v` for the
+Run `.venv\Scripts\python.exe -m unittest discover -s tests -p test_capture.py -v` for the
 wrapper checks. To also exercise UI Automation after a build, use PowerShell.
 
 ```powershell
 $env:TEST_CAPTURE_DESKTOP = '1'
-try { python -m unittest discover -s tests -p test_capture.py -v }
+try { .venv\Scripts\python.exe -m unittest discover -s tests -p test_capture.py -v }
 finally { Remove-Item Env:TEST_CAPTURE_DESKTOP }
 ```
 

@@ -1,6 +1,6 @@
 # Talk to Me
 
-Highlight text in a Windows app and press **Ctrl+Alt+R** to hear it. Press it again to stop. To read the whole document from the beginning, press **Ctrl+Alt+D**.
+Highlight text in a Windows app and press **Ctrl+Alt+R** to hear it. Press it again to stop. To read from the beginning, click in the document and press **Ctrl+Alt+D**. How much text you’ll hear depends on what the app shares with Windows.
 
 Talk to Me runs on your PC and works offline after setup. Pick from 12 English voices and six speeds, from 0.75× to 2×. Adjust the volume or mute the reader while it speaks. The app remembers your choices.
 
@@ -16,11 +16,11 @@ You’ll need **Windows x64** and an internet connection for setup. You can run 
 
 Setup installs two Python packages and downloads both [voice packs](THIRD_PARTY.md) (about 414 MB). It uses Python 3.12 with Tk and the Windows .NET Framework compiler. [uv downloads Python](https://docs.astral.sh/uv/guides/install-python/#automatic-python-downloads) if needed.
 
-For a smaller download, open PowerShell in the extracted folder and run `.\Setup.cmd --kitten-only` in step 3. You’ll get six voices (64 MB) with Rosie as the default.
+For a smaller download, open PowerShell in the extracted folder and run `.\Setup.cmd --kitten-only` in step 3. A fresh install gives you six voices (64 MB) with Rosie as the default. Run standard setup later to add Kokoro. If you already have both packs, this option leaves them in place.
 
 ## Start listening
 
-Double-click **Talk to Me.cmd**. When you see **Ready**, click **Preview**. You’ll hear Heart (US) at 2× on a standard install. The first preview takes a few seconds to load. Try 1.5× if it feels fast.
+Double-click **Talk to Me.cmd**. When you see **Ready**, click **Preview**. A fresh standard install starts with Heart (US) at 2×. The first preview takes a few seconds to load. Stop playback to try a different voice or speed. You can adjust the volume while you listen.
 
 Minimize the reader and go back to your document.
 
@@ -30,13 +30,19 @@ Minimize the reader and go back to your document.
 | **Ctrl+Alt+D** | Read from the start of the text area you clicked in |
 | **Ctrl+Alt+P** | Pause or resume |
 
-While the reader is starting, speaking or paused, either read shortcut stops it. Press again to start a new passage.
+While Talk to Me is getting text, speaking or paused, either read shortcut stops the current read. Highlight the next passage and press **Ctrl+Alt+R** to start again.
 
 If an app won’t share its text with Windows, copy the passage yourself and click **Read clipboard**. Talk to Me never uploads your text or saves a reading history.
 
 [Help with shortcuts, PDFs and timeouts](user-docs/user-manual.md) · [Try a three-line sample](CUSTOMIZE.md#first-five-minutes)
 
-<img src="assets/reader.png" alt="Talk to Me ready to read with Heart (US) at 2×" width="321">
+<img src="assets/reader.png" alt="Talk to Me ready to read with Heart (US) at 2×, volume at 100% and a Mute button" width="321">
+
+## Update Talk to Me
+
+Close the reader first. If you downloaded the ZIP, extract the new version into a separate folder and run **Setup.cmd** there. To keep your settings, look for `.cache/preferences.json` in the old folder. If it exists, copy it into the new `.cache` folder before launching. Keep your old copy until you’ve checked Preview and saved any changes you made yourself.
+
+If you cloned the repo, review your local changes before pulling updates. Run **Setup.cmd** again to rebuild the capture helper and check the installed voice packs. Reopen **Talk to Me.cmd**.
 
 ## I wanted Mac’s Speak Selection on Windows
 
@@ -52,7 +58,7 @@ To hear the same passage in each voice, open PowerShell in the project folder an
 .venv\Scripts\python.exe -m speech.gallery
 ```
 
-Open `out/Voice comparison.html` to switch voices, star favorites and take notes. The page includes a sentence at 1× and 2× and a longer passage at 2×. Export your notes before switching browsers.
+Open `out/Voice comparison.html` to switch voices, star favorites and take notes. The page includes a sentence at 1× and 2× and a longer passage at 2×. Export your notes before switching browsers or moving between the local file and the local server.
 
 If your browser won’t play the local file, run `.venv\Scripts\python.exe -m speech.gallery --serve` and open [the local listening page](http://127.0.0.1:8765/). Press Ctrl+C in PowerShell when you’re done.
 

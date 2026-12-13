@@ -1,9 +1,7 @@
 # Third-party components
 
-Setup installs
-the speech runtime into `.venv` and fetches voice packs into `.cache/voices`.
-Windows, the .NET Framework compiler, Python with Tk and uv are separate
-prerequisites. The gallery and sample audio are generated locally.
+Setup installs the speech runtime into `.venv` and fetches voice packs into `.cache/voices`.
+You need Windows x64, the .NET Framework compiler and uv. Setup uses Python 3.12 with Tk. If needed, uv can download Python. The gallery and sample audio are generated locally.
 
 ## What setup downloads
 

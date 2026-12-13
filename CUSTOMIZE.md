@@ -40,9 +40,10 @@ For [setup help](README.md#start-with-an-agent), use the prompt in the README. F
 | Goal | First files to inspect | Check |
 |---|---|---|
 | Change controls or defaults | `reader/__main__.py`, `reader/windows.py` | Saved choices win, labels match bindings, conflicts are visible |
+| Adjust volume or mute | `reader/__main__.py`, `reader/audio.py`, `tests/test_windows.py` | Change volume during playback and pause. Restore the last level after muting. Leave system volume alone. |
 | Fix an app-specific selection | [Capture contract](capture/README.md), `capture/Capture.cs` | No unrelated text, password content or clipboard writes |
 | Improve pacing or pauses | `reader/text.py`, `reader/session.py` | Preserve words, first sound and immediate stop |
-| Compare voice models | `speech/__init__.py`, `speech/kokoro.py`, [third-party sources](THIRD_PARTY.md) | Check speech quality at both speeds, model provenance and local execution |
+| Compare voice models | `speech/__init__.py`, `speech/kokoro.py`, [third-party sources](THIRD_PARTY.md) | Compare the same words at 1× and 2× and check model provenance and local execution |
 
 ## Check your change
 
@@ -55,5 +56,6 @@ Run these from PowerShell in the project folder after setup.
 
 The first command checks the reader. The second also generates speech locally. Both skip live desktop tests by default.
 
-- **Playback and shortcuts** — Close Talk to Me. Open a new PowerShell window, set `$env:TEST_READER_DESKTOP = '1'` and run the second command. The test registers the shortcuts and sends silence to your default audio device. Close that PowerShell window afterward.
+- **Volume controls** — In a new PowerShell window, set `$env:TEST_VOLUME_DESKTOP = '1'` and run the second command. This tests the slider, mute and saved settings without registering shortcuts or playing audio. Close that window afterward to clear the flag.
+- **Playback and shortcuts** — Close Talk to Me. Open a new PowerShell window, set `$env:TEST_READER_DESKTOP = '1'` and run the second command. The test registers shortcuts, generates speech and checks the playback volume while sending silence to your default audio device. Use the three-line test above to check the actual keys. Close that PowerShell window afterward.
 - **Text capture** — Follow the [editor test instructions](capture/README.md#checks). After C# edits, rebuild with `.venv\Scripts\python.exe -m capture.build`.
