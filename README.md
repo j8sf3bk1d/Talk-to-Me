@@ -4,6 +4,8 @@ Highlight text in a Windows app and press **Ctrl+Alt+R** to hear it. Press it ag
 
 Talk to Me runs on your PC and works offline after setup. Pick from 12 English voices and six speeds, from 0.75× to 2×. The app remembers your choices.
 
+**[Listen to all 12 voices](https://talk-to-me-tts.pages.dev/#voices)** at 1×, 1.5× or 2× in your browser.
+
 ## First setup
 
 You’ll need **Windows x64** and an internet connection for setup. You can run the app without writing code or using an AI agent.
@@ -33,6 +35,14 @@ While the reader is starting, speaking or paused, either read shortcut stops it.
 If an app won’t share its text with Windows, copy the passage yourself and click **Read clipboard**. Talk to Me never uploads your text or saves a reading history.
 
 [Help with shortcuts, PDFs and timeouts](user-docs/user-manual.md) · [Try a three-line sample](CUSTOMIZE.md#first-five-minutes)
+
+<img src="assets/reader.png" alt="Talk to Me ready to read with Heart (US) at 2×" width="321">
+
+## I wanted Mac’s Speak Selection on Windows
+
+I use Speak Selection on my Mac all the time. I highlight a paragraph, hit a shortcut and listen at 2×. I wanted a Windows app that could do that locally and start talking within a few seconds.
+
+I built the first version with a coding agent on a whim. I figured the hard part would be finding one voice I could listen to for hours. I ended up liking four. Heart won.
 
 ## Compare recordings
 
