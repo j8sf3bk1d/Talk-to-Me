@@ -1,10 +1,12 @@
 from array import array
+import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from speech import Engine, SAMPLE_RATE, VOICES, installed
+from speech.levels import loudness, normalize
 from speech.samples import SAMPLE
 from speech.setup import unpack
 
@@ -24,6 +26,42 @@ class ProvisioningTests(unittest.TestCase):
                 Engine()
 
 
+class LevelTests(unittest.TestCase):
+    @staticmethod
+    def tone(amplitude, frequency=1000):
+        return [amplitude * math.sin(2 * math.pi * frequency * i / SAMPLE_RATE)
+                for i in range(SAMPLE_RATE)]
+
+    def test_mono_reference_and_gating(self):
+        # A 1 kHz sine with a -20 dBFS peak measures about -23 LUFS in mono.
+        tone = self.tone(0.1)
+        self.assertAlmostEqual(loudness(tone), -23, delta=0.1)
+        self.assertAlmostEqual(loudness(self.tone(0.1, 100)), -24.8, delta=0.1)
+        self.assertAlmostEqual(loudness(self.tone(0.1, 4000)), -19.7, delta=0.1)
+        self.assertAlmostEqual(loudness(tone * 4 + self.tone(0.001) * 8), -23, delta=0.35)
+
+    def test_gain_in_both_directions_and_short_phrases(self):
+        for scale in (0.04, 0.7):
+            for length in (SAMPLE_RATE, 3793):
+                pcm = array("h", normalize(self.tone(scale)[:length]))
+                self.assertEqual(len(pcm), length)
+                self.assertAlmostEqual(loudness([x / 32768 for x in pcm]), -20, delta=0.1)
+        self.assertEqual(normalize([0.0] * 2500), bytes(5000))
+        self.assertEqual(normalize([]), b"")
+        self.assertLessEqual(max(array("h", normalize(self.tone(0.001)))), 185)
+
+    def test_limiter_catches_both_polarities_and_recovers(self):
+        tone = self.tone(0.06)[:-19]
+        for index in (0, 119, 120, 6011, -1):
+            tone[index] = 1.2 if index % 2 else -1.2
+        pcm = array("h", normalize(tone))
+        self.assertEqual(len(pcm), len(tone))
+        self.assertLessEqual(max(map(abs, pcm)), round(32767 * 10 ** (-2 / 20)))
+        self.assertLess(pcm[0], -20000)
+        self.assertGreater(pcm[-1], 20000)
+        self.assertGreater(max(pcm[-2400:-240]), 3000)
+
+
 class SpeechTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -36,13 +74,20 @@ class SpeechTests(unittest.TestCase):
         self.assertIsInstance(fast, bytes)
         self.assertGreater(len(fast), SAMPLE_RATE)
         self.assertGreater(max(array("h", fast)), 1_000)
+        self.check_levels(fast)
         self.assertAlmostEqual(len(normal) / len(fast), 2, delta=0.3)
+
+    def check_levels(self, pcm):
+        samples = [x / 32768 for x in array("h", pcm)]
+        self.assertAlmostEqual(loudness(samples), -20, delta=1.25)
+        self.assertLessEqual(max(map(abs, samples)), 0.795)
 
     @unittest.skipUnless(installed(optional=True), "optional Kokoro pack")
     def test_kokoro_speed(self):
         normal = self.engine.synthesize(SAMPLE, "Heart (US)", 1)
         fast = self.engine.synthesize(SAMPLE, "Heart (US)", 2)
         self.assertGreater(max(array("h", fast)), 1000)
+        self.check_levels(fast)
         self.assertAlmostEqual(len(normal) / len(fast), 2, delta=0.35)
 
     def test_voice_and_number(self):

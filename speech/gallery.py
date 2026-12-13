@@ -23,14 +23,14 @@ PASSAGE = (
 TRIALS = {"passage-2x": (PASSAGE, 2), "2x": (SAMPLE, 2), "1x": (SAMPLE, 1)}
 
 
-def prepare():
-    """Keep existing auditions intact. Only synthesize missing, fixed prompts."""
+def prepare(refresh=False):
+    """Render missing fixed prompts, or replace all of them on request."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
     engine = None
     for voice in VOICES:
         for kind, (prompt, rate) in TRIALS.items():
             target = OUTPUT / f"{voice}-{kind}.wav"
-            if target.exists():
+            if target.exists() and not refresh:
                 continue
             print(f"Rendering {target.name}", flush=True)
             engine = engine or Engine()
@@ -102,8 +102,9 @@ def serve(page):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serve", action="store_true", help="preview the gallery on localhost")
+    parser.add_argument("--refresh", action="store_true", help="regenerate all fixed voice samples")
     args = parser.parse_args()
-    prepare()
+    prepare(args.refresh)
     page = build()
     if args.serve:
         serve(page)

@@ -1,13 +1,12 @@
 """Single-worker, offline English speech for the Windows reader."""
 
-from array import array
 from pathlib import Path
 
 from . import kokoro
+from .levels import SAMPLE_RATE, normalize
 
 MODEL = Path(__file__).resolve().parents[1] / ".cache" / "voices" / "kitten-nano-en-v0_8-fp32"
 SHA256 = "16092117bfe591ddcd58d078e1454603b8e1caea46f85653b2c2efae76bd883e"
-SAMPLE_RATE = 24_000
 # Match the voice aliases to the ID order in this specific model's metadata.
 VOICES = {
     "Rosie": 5,
@@ -72,6 +71,4 @@ class Engine:
         samples = audio.samples
         if audio.sample_rate != SAMPLE_RATE or not samples:
             raise RuntimeError("No speech generated for this passage.")
-        # Model peaks occasionally exceed +/-1. Leave headroom, and saturate
-        # outliers before converting to signed little-endian PCM on Windows.
-        return array("h", (round(min(1.0, max(-1.0, x * 0.8)) * 32767) for x in samples)).tobytes()
+        return normalize(samples)

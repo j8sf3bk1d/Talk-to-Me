@@ -20,7 +20,7 @@ For a smaller download, open PowerShell in the extracted folder and run `.\Setup
 
 ## Start listening
 
-Double-click **Talk to Me.cmd**. When you see **Ready**, click **Preview**. A fresh standard install starts with Heart (US) at 2×. The first preview takes a few seconds to load. Stop playback to try a different voice or speed. You can adjust the volume while you listen.
+Double-click **Talk to Me.cmd**. When you see **Ready**, click **Preview**. A fresh standard install starts with Heart (US) at 2×. The first preview takes a few seconds to load. Stop playback to try a different voice or speed. The reader evens out the volume across voices. You can still adjust it while you listen.
 
 Minimize the reader and go back to your document.
 
@@ -57,6 +57,8 @@ To hear the same passage in each voice, open PowerShell in the project folder an
 ```powershell
 .venv\Scripts\python.exe -m speech.gallery
 ```
+
+The gallery reuses existing recordings. If you made samples before the volume update, run `.venv\Scripts\python.exe -m speech.gallery --refresh` once to replace them. Your stars and notes stay in your browser.
 
 Open `out/Voice comparison.html` to switch voices, star favorites and take notes. The page includes a sentence at 1× and 2× and a longer passage at 2×. Export your notes before switching browsers or moving between the local file and the local server.
 

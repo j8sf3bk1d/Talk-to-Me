@@ -2,6 +2,8 @@
 
 After [setup](../README.md#first-setup), open **Talk to Me.cmd**. Wait for **Ready** and click **Preview**. Stop playback to change the voice or speed.
 
+Talk to Me adjusts each phrase to keep voices at a similar loudness and limits sharp peaks. If you’re updating from an older version, try **Preview** at a lower volume first.
+
 Use **Volume** while listening or paused. It changes only Talk to Me. Click **Mute** or drag to 0% to silence the reader. Playback continues, so use **Pause** to keep your place. **Unmute** brings back the last level above zero.
 
 ## Read a passage

@@ -40,6 +40,7 @@ For [setup help](README.md#start-with-an-agent), use the prompt in the README. F
 | Goal | First files to inspect | Check |
 |---|---|---|
 | Change controls or defaults | `reader/__main__.py`, `reader/windows.py` | Saved choices win, labels match bindings, conflicts are visible |
+| Change speech loudness | `speech/levels.py`, `tests/test_speech.py` | Check quiet and loud voices, peaks and first sound. [Refresh the comparison recordings](README.md#compare-recordings). |
 | Adjust volume or mute | `reader/__main__.py`, `reader/audio.py`, `tests/test_windows.py` | Change volume during playback and pause. Restore the last level after muting. Leave system volume alone. |
 | Fix an app-specific selection | [Capture contract](capture/README.md), `capture/Capture.cs` | No unrelated text, password content or clipboard writes |
 | Improve pacing or pauses | `reader/text.py`, `reader/session.py` | Preserve words, first sound and immediate stop |
