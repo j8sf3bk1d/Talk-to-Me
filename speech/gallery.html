@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:; img-src data:">
+<title>Voice comparison · Talk to Me</title>
+<style>
+:root{--paper:#f6f6f1;--ink:#16312f;--green:#006b58;--dark:#103c37;--light:#c2f4ce;--line:#d8e0da;--gray:#536c67}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer;padding:0;border:0;gap:7px;font-weight:600}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #e89644;outline-offset:2px}
+button:hover{color:var(--green)}
+svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+main{max-width:1110px;width:92%;margin:auto;padding:26px 0 42px}
+header,.flex,.transport,.actions,.mode,.column-title{display:flex;align-items:center}
+header,.flex,.column-title{justify-content:space-between;gap:12px}
+.brand{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:700;letter-spacing:-.4px}
+.mark{background:var(--green);border-radius:10px;padding:7px;color:var(--light)}
+.mark svg{width:22px;height:22px}
+.actions{gap:16px;font-size:13px}
+#saved{color:var(--gray)}
+.outline{border:1px solid #becfc7;padding:8px 13px;border-radius:8px;background:#fff}
+.outline:hover{border-color:var(--green)}
+h1{font:normal clamp(36px,4vw,50px)/1.12 Georgia,serif;letter-spacing:-1.6px;margin:30px 0 19px}
+.player{background:var(--dark);color:#fcfff9;border-radius:20px;padding:24px 30px 21px}
+.player button:hover{color:var(--light)}
+.eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:700;color:#a5d9c5;text-transform:uppercase}
+h2{font-size:29px;letter-spacing:-.8px;line-height:1.35}
+.mode{gap:3px;background:#092f2b;padding:4px;border-radius:10px}
+.mode button{font-size:14px;font-weight:500;padding:8px 15px;color:#c8dfd8;border-radius:7px}
+.mode [aria-pressed=true],.mode [aria-pressed=true]:hover{color:#103c37;background:var(--light);font-weight:650}
+.transport{gap:16px;margin:16px 0}
+.circle{width:48px;height:48px;flex:none;border-radius:50%;background:var(--light);color:var(--dark)}
+.player .circle:hover{color:var(--dark);background:white}
+.circle svg{width:24px;height:24px}
+.skip{width:24px;height:40px}
+#track{flex:1;min-width:60px;position:relative}
+#track svg{width:100%;height:62px;stroke:none}
+#seek{position:absolute;top:0;left:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+#track:focus-within{outline:2px solid #e89644;outline-offset:2px}
+.clock{font-size:13px;font-variant-numeric:tabular-nums;color:#bdd8d0}
+#elapsed{color:white}
+.player .foot{font-size:13px;color:#d4e6df}
+label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:#84e8b2}
+summary{cursor:pointer;display:inline-block;font-weight:600}
+summary:before{content:'+';margin-right:6px}
+details[open] summary:before{content:'−'}
+#transcript{color:#d9eee5;max-width:78ch;font:17px/1.6 Georgia,serif;padding-top:14px}
+#problem{color:#ffd59b}
+.hint{color:var(--gray);font-size:14px;max-width:68ch}
+.toolbar{margin:24px 0 14px}
+#filter{white-space:nowrap;font-size:14px}
+#filter[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.column{border:1px solid var(--line);background:#fff;border-radius:16px;overflow:hidden}
+.column-title{padding:14px 18px 13px;border-bottom:1px solid var(--line)}
+h3{font-size:18px;letter-spacing:-.3px}
+.sub{color:var(--gray);font-size:12px}
+.entry+.entry{border-top:1px solid #e7ede9}
+.entry{padding:0 12px;border-left:3px solid transparent}
+.entry.current{border-left-color:var(--green);background:#e5f4eb}
+.row{display:flex;align-items:center;gap:6px;min-height:58px}
+.listen{display:flex;gap:10px;flex:1;min-width:0;text-align:left;justify-content:flex-start;padding:10px 0;font-size:15px}
+.disc,.small{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%}
+.disc{color:var(--green);background:#eaf3ee}
+.current .disc,.listen:hover .disc{background:var(--green);color:#fff}
+.disc svg{width:16px;height:16px}
+.name{min-width:100px}
+.mini{flex:1;max-width:170px}
+.mini svg{height:26px;width:100%;stroke:none;fill:#86aca0}
+.current .mini svg,.listen:hover .mini svg{fill:var(--green)}
+.duration{color:var(--gray);font-size:12px;font-weight:500;margin-left:auto;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.small{color:#607a73}
+.small:hover{background:#f1f5f1}
+.favorite[aria-pressed=true]{color:#b45731}
+.favorite[aria-pressed=true] svg{fill:#ffe1be}
+.has-note{color:var(--green);background:#c8eddb}
+textarea{display:block;width:100%;border-radius:7px;resize:vertical;padding:9px;border:1px solid #98b7a9;background:#ffffff;font-size:14px}
+.note{padding:0 4px 12px}
+#empty{text-align:center;padding:26px 0}
+footer{display:flex;justify-content:space-between;gap:20px;margin-top:20px;font-size:13px;color:var(--gray)}
+kbd{font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+@media(max-width:850px){.columns{grid-template-columns:1fr}.transport{gap:10px}.player{padding:21px}.toolbar,.player .flex:first-child{align-items:flex-start;flex-direction:column}.mode{width:100%}.mode button{flex:1}#saved{display:none}.mini{max-width:none}footer{flex-direction:column}.clock{font-size:12px}}
+@media(max-width:530px){main{padding-top:14px}.player{padding:17px 14px}.mode button{font-size:12px;padding:8px 3px}.transport{gap:6px;flex-wrap:wrap}.circle{width:42px;height:42px}#track{order:-1;flex-basis:100%}.clock{margin-left:auto}.row{gap:2px}.listen{gap:6px}.name{min-width:0}.mini{display:none}.entry{padding:0 8px}.foot{flex-wrap:wrap}h1{margin-top:24px}.outline{padding:7px 9px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg></span>Talk to Me</div>
+  <div class="actions"><span id="saved" role="status">Notes stay in this browser</span><button class="outline" id="export">Export notes</button></div>
+</header>
+<h1>Compare voices</h1>
+<section class="player" aria-label="Voice player">
+  <div class="flex">
+    <div aria-live="polite"><p class="eyebrow" id="model"></p><h2 id="title"></h2></div>
+    <div class="mode" role="group" aria-label="Recording">
+      <button data-clip="passage-2x">Passage · 2×</button><button data-clip="2x">Sentence · 2×</button><button data-clip="1x">Sentence · 1×</button>
+    </div>
+  </div>
+  <div class="transport">
+    <button class="skip" id="prev" title="Previous voice (←)" aria-label="Previous voice"></button>
+    <button class="circle" id="play"></button>
+    <button class="skip" id="next" title="Next voice (→)" aria-label="Next voice"></button>
+    <div id="track"><div id="bars"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position"></div>
+    <span class="clock"><span id="elapsed">0:00</span> / <span id="total"></span></span>
+    <button class="skip" id="repeat" title="Replay from start" aria-label="Replay from start"></button>
+  </div>
+  <div class="flex foot">
+    <details><summary id="summary">Read passage</summary><p id="transcript"></p></details>
+    <label title="Switch to roughly the same point in another reading"><input type="checkbox" id="match"> Keep place when switching</label>
+  </div>
+  <p id="problem" role="alert" hidden></p>
+</section>
+<div class="flex toolbar">
+  <p class="hint">Pick a voice to hear the same text. Listen for clear words, natural pauses and a pace you could follow for a whole chapter.</p>
+  <button id="filter" class="outline" aria-pressed="false"></button>
+</div>
+<div id="list" class="columns"></div>
+<p id="empty" hidden>Star a voice to add it to your shortlist. Choose All voices to return.</p>
+<footer>
+  <p>Each speed was synthesized separately. Notes and stars stay local.</p>
+  <p><kbd>←</kbd> <kbd>→</kbd> Switch voice &nbsp; <kbd>Space</kbd> Play or pause</p>
+</footer>
+</main>
+<audio id="audio" preload="auto"></audio>
+<script>
+"use strict";
+const {voices, passage, sample} = /*AUDITIONS*/;
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+const paths = {
+  play:'<path fill="currentColor" d="M6 4L20 12L6 20Z"/>',
+  pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+  next:'<path d="M18 5v14M5 5l10 7-10 7Z" fill="currentColor"/>',
+  prev:'<path d="M6 5v14M19 5L9 12l10 7Z" fill="currentColor"/>',
+  repeat:'<path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>',
+  note:'<path d="M13 4H4v16h16v-9M9 15l1-4 9-9 3 3-9 9Z"/>',
+  star:'<path d="M12 2l3 6.4 7 .9-5 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5-5 7-.9Z"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'
+};
+function icon(id) {return '<svg aria-hidden="true" viewBox="0 0 24 24">'+paths[id]+'</svg>'}
+for(const id of ["prev","next","repeat"]) $(id).innerHTML=icon(id);
+$("export").insertAdjacentHTML("afterbegin",icon("download"));
+const key="talk-to-me.audition.v1";
+let notes={}, stars=new Set(), onlyStars=false, current=0, kind="passage-2x";
+function temporary(){ $("saved").textContent="Temporary notes · export before closing" }
+try {
+  const data=JSON.parse(localStorage.getItem(key)||"{}");
+  stars=new Set(voices.filter(v=>data.stars?.includes(v.name)).map(v=>v.name));
+  for(const v of voices) if(typeof data.notes?.[v.name]==="string") notes[v.name]=data.notes[v.name];
+} catch { temporary() }
+function save(){
+  try {
+    localStorage.setItem(key,JSON.stringify({notes,stars:[...stars]}));
+    $("saved").textContent="Saved in this browser";
+  } catch { temporary() }
+}
+const clip=()=>voices[current].clips[kind];
+function waveform(peaks,large){
+  const step=large?1:4;
+  const width=Math.ceil(peaks.length/step)*4;
+  let bars="";
+  for(let i=0;i<peaks.length;i+=step){
+    let h=Math.max(4,Math.max(...peaks.slice(i,i+step)));
+    bars+='<rect x="'+(4*i/step)+'" y="'+(50-h/2)+'" width="2.6" height="'+h+'" rx="1.3"/>';
+  }
+  const paint=large?'<linearGradient id="tint" gradientUnits="userSpaceOnUse" x2="'+width+'"><stop id="played" stop-color="#c2f4ce"/><stop id="left" stop-color="#58988a"/></linearGradient>':"";
+  return '<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 '+width+' 100">'+paint+'<g fill="'+(large?'url(#tint)':'inherit')+'">'+bars+'</g></svg>';
+}
+let rows=[];
+for(const engine of new Set(voices.map(v=>v.engine))){
+  const section=document.createElement("section");
+  section.className="column";
+  section.innerHTML='<div class="column-title"><h3>'+engine+'</h3><span class="sub">'+(engine==="KittenTTS"?"Nano 0.8 · English":"82M · US and UK voices")+'</span></div>';
+  $("list").append(section);
+  voices.forEach(({name,engine:group},i)=>{
+    if(group!==engine)return;
+    const entry=document.createElement("div");
+    rows[i]=entry;
+    entry.className="entry";
+    entry.innerHTML='<div class="row"><button class="listen"><span class="disc"></span><span class="name"></span><span class="mini"></span><span class="duration"></span></button><button class="small memo" aria-expanded="false">'+icon("note")+'</button><button class="small favorite">'+icon("star")+'</button></div><div class="note" hidden><textarea rows="2" maxlength="3000" placeholder="Clarity, rhythm, pronunciation…"></textarea></div>';
+    section.append(entry);
+    entry.querySelector(".name").textContent=name;
+    const memo=entry.querySelector(".memo"), star=entry.querySelector(".favorite");
+    const note=entry.querySelector(".note"), area=entry.querySelector("textarea");
+    area.setAttribute("aria-label","Listening notes for "+name);
+    area.value=notes[name]||"";
+    memo.title="Notes for "+name;
+    memo.setAttribute("aria-label",memo.title);
+    memo.classList.toggle("has-note",!!area.value.trim());
+    memo.onclick=()=>{
+      note.hidden=!note.hidden;
+      memo.setAttribute("aria-expanded",!note.hidden);
+      if(!note.hidden)area.focus();
+    };
+    area.oninput=()=>{
+      notes[name]=area.value;
+      memo.classList.toggle("has-note",!!area.value.trim());
+      save();
+    };
+    entry.querySelector(".listen").onclick=()=>i===current?toggle():select(i,true);
+    star.onclick=()=>{
+      if(stars.has(name))stars.delete(name);else stars.add(name);
+      save();
+      filter();
+    };
+  });
+}
+function visible(){return voices.map((_,i)=>i).filter(i=>!onlyStars||stars.has(voices[i].name))}
+function filter(){
+  const indices=visible();
+  $("filter").innerHTML=icon("star")+(onlyStars?"All voices":"Shortlist ("+stars.size+")");
+  $("filter").setAttribute("aria-pressed",onlyStars);
+  rows.forEach((r,i)=>{
+    const star=r.querySelector(".favorite"), name=voices[i].name;
+    const favorite=stars.has(name);
+    star.setAttribute("aria-pressed",favorite);
+    star.title=(favorite?"Unstar ":"Star ")+name;
+    star.setAttribute("aria-label",star.title);
+    r.hidden=!indices.includes(i);
+  });
+  for(const section of document.querySelectorAll(".column"))
+    section.hidden=!section.querySelector(".entry:not([hidden])");
+  $("list").style.gridTemplateColumns=document.querySelectorAll(".column:not([hidden])").length===1?"1fr":"";
+  $("empty").hidden=!!indices.length;
+  if(!indices.length)audio.pause();
+  else if(!indices.includes(current))select(indices[0],false);
+}
+$("filter").onclick=()=>{onlyStars=!onlyStars;filter()};
+function controls(){
+  const playing=!audio.paused;
+  const label=(playing?"Pause ":"Play ")+voices[current].name;
+  $("play").innerHTML=icon(playing?"pause":"play");
+  $("play").title=label;
+  $("play").setAttribute("aria-label",label);
+  rows.forEach((r,i)=>{
+    const active=i===current;
+    r.classList.toggle("current",active);
+    r.querySelector(".disc").innerHTML=icon(active&&playing?"pause":"play");
+    r.querySelector(".listen").setAttribute("aria-label",(active&&playing?"Pause ":"Play ")+voices[i].name);
+  });
+}
+function time(n){
+  if(kind!=="passage-2x")return n.toFixed(1)+" s";
+  return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
+}
+function progress(){
+  const fraction=Math.min(1,audio.currentTime/clip().duration);
+  $("played").setAttribute("offset",fraction);
+  $("left").setAttribute("offset",fraction);
+  $("seek").value=fraction*1000;
+  $("seek").setAttribute("aria-valuetext",audio.currentTime.toFixed(1)+" seconds");
+  $("elapsed").textContent=time(audio.currentTime);
+}
+async function play(){
+  try {await audio.play()}
+  catch(e){
+    if(e.name==="AbortError")return;
+    $("problem").hidden=false;
+    $("problem").textContent="Playback failed. Try opening the downloaded HTML in Edge or Chrome.";
+  }
+}
+function toggle(){if(audio.paused)play();else audio.pause()}
+function select(i,start,mode=kind){
+  const fraction=$("match").checked&&!audio.ended&&kind===mode?audio.currentTime/clip().duration:0;
+  audio.pause();
+  current=i;
+  kind=mode;
+  $("problem").hidden=true;
+  $("title").textContent=voices[i].name;
+  $("model").textContent=voices[i].engine;
+  const long=kind==="passage-2x";
+  $("summary").textContent=long?"Read passage":"Read sentence";
+  $("transcript").textContent=long?passage:sample;
+  $("total").textContent=time(clip().duration);
+  $("bars").innerHTML=waveform(clip().peaks,true);
+  for(const b of document.querySelectorAll("[data-clip]")) b.setAttribute("aria-pressed",b.dataset.clip===kind);
+  rows.forEach((r,index)=>{
+    const c=voices[index].clips[kind];
+    r.querySelector(".mini").innerHTML=waveform(c.peaks,false);
+    r.querySelector(".duration").textContent=c.duration.toFixed(1)+" s";
+  });
+  audio.src=clip().src;
+  if(fraction>0)audio.currentTime=fraction*clip().duration;
+  progress();
+  controls();
+  if(start)play();
+}
+function step(direction){
+  const items=visible();
+  if(items.length)select(items[(items.indexOf(current)+direction+items.length)%items.length],true);
+}
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+$("repeat").onclick=()=>{audio.currentTime=0;play()};
+$("play").onclick=toggle;
+$("seek").oninput=()=>{audio.currentTime=clip().duration*$("seek").value/1000;progress()};
+for(const b of document.querySelectorAll("[data-clip]"))
+  b.onclick=()=>select(current,true,b.dataset.clip);
+for(const event of ["play","pause","ended"])audio.addEventListener(event,controls);
+for(const event of ["timeupdate","seeked","loadedmetadata"])audio.addEventListener(event,progress);
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches("input,textarea,summary"))return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowLeft"?-1:1)}
+  if(e.code==="Space"&&(!e.target.closest("button")||e.target.closest(".listen,.mode,.transport"))){
+    e.preventDefault();
+    if(!e.repeat)toggle();
+  }
+});
+$("export").onclick=()=>{
+  const lines=voices.map(v=>(stars.has(v.name)?"★ ":"")+v.name+" · "+v.engine+"\n"+(notes[v.name]||""));
+  const link=document.createElement("a");
+  link.download="Talk to Me - voice notes.txt";
+  link.href=URL.createObjectURL(new Blob([lines.join("\n\n")],{type:"text/plain;charset=utf-8"}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+select(0,false);
+filter();
+</script>
+</body>
+</html>
