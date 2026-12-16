@@ -4,6 +4,7 @@ import os
 from multiprocessing import Pipe, Process
 from queue import SimpleQueue
 from threading import Thread
+from time import monotonic
 
 from .text import phrases
 
@@ -72,13 +73,13 @@ class Session:
         self.active = self.paused = self.failed = False
         self.status = "Loading voices…"
         self.parts = []
-        self.waiting = None
+        self.waiting = []
 
     def stop(self, status="Stopped", error=False):
         self.ticket += 1
         self.active = self.paused = False
         self.parts.clear()
-        self.waiting = None
+        self.waiting.clear()
         try:
             self.speaker.stop()
         except OSError as exc:
@@ -90,6 +91,8 @@ class Session:
         self.active = True
         self.voice, self.speed = voice, speed
         self.sent = 0
+        self.start_deadline = monotonic() + 4.5
+        self.hold_until = 0
 
         def capture(ticket):
             try:
@@ -132,7 +135,16 @@ class Session:
                 self.status = "Preparing speech…"
         reply = self.renderer.poll()
         if reply and reply[0] == self.ticket:
-            self.waiting = reply[1]
+            pcm = reply[1]
+            if not pcm:
+                self.stop("No playable speech. Try a different passage.", True)
+                return
+            self.waiting.append(pcm)
+            # A short opener can finish before the next fast phrase is ready.
+            # Start rendering the second immediately and bound the head start
+            # by time since activation, including any time spent on capture.
+            if self.sent == 1 and len(self.parts) > 1 and self.speed > 1.25:
+                self.hold_until = min(self.start_deadline, monotonic() + 1.5)
         if not self.active:
             if self.renderer.ready and self.status == "Loading voices…":
                 self.status = "Ready"
@@ -140,9 +152,11 @@ class Session:
         if self.paused:
             self.status = "Paused"
             return
-        if self.waiting is not None:
-            self.speaker.enqueue(self.waiting)
-            self.waiting = None
+        if self.waiting and (len(self.waiting) > 1 or monotonic() >= self.hold_until):
+            for pcm in self.waiting:
+                self.speaker.enqueue(pcm)
+            self.waiting.clear()
+            self.hold_until = 0
         queued = self.speaker.queued()
         if not self.parts or not self.renderer.ready:
             return

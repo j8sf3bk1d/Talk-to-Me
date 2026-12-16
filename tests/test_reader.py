@@ -1,7 +1,7 @@
 import time
 import unittest
 from threading import Event
-from unittest.mock import Mock
+from unittest.mock import Mock, call, patch
 
 from reader.session import Session
 from reader.text import MAX_TEXT, phrases
@@ -47,6 +47,9 @@ class FakeRenderer:
 
 class Playback(unittest.TestCase):
     def setUp(self):
+        self.reset_session()
+
+    def reset_session(self):
         self.speaker = Mock()
         self.speaker.queued.return_value = 0
         self.engine = FakeRenderer()
@@ -81,6 +84,59 @@ class Playback(unittest.TestCase):
         self.session.tick()
         self.assertEqual(self.session.status, "Finished")
         self.assertFalse(self.session.active)
+
+    @patch("reader.session.monotonic")
+    def test_hybrid_prefetch_starts_when_second_phrase_arrives(self, now):
+        now.return_value = 0
+        self.start("First.\n\nSecond.")
+        self.engine.response = b"ab"
+        self.session.tick()
+        self.speaker.enqueue.assert_not_called()
+        self.assertEqual(self.engine.request[0], "Second.")
+        self.session.pause()
+        self.engine.response = b"cd"
+        self.session.tick()
+        self.speaker.enqueue.assert_not_called()
+        self.session.pause()
+        self.session.tick()
+        self.assertEqual(self.speaker.enqueue.call_args_list, [call(b"ab"), call(b"cd")])
+
+    @patch("reader.session.monotonic")
+    def test_prefetch_deadlines(self, now):
+        for first, deadline in ((0.5, 2), (4, 4.5), (6, 6)):
+            self.reset_session()
+            now.return_value = 0
+            self.start("First.\n\nSecond.")
+            now.return_value = first
+            self.engine.response = b"ab"
+            self.session.tick()
+            if first < deadline:
+                now.return_value = deadline - .01
+                self.session.tick()
+                self.speaker.enqueue.assert_not_called()
+                now.return_value = deadline
+                self.session.tick()
+            self.speaker.enqueue.assert_called_once_with(b"ab")
+
+    def test_stop_drops_both_held_first_and_late_second_phrase(self):
+        self.start("First.\n\nSecond.")
+        self.engine.response = b"old"
+        self.session.tick()
+        self.session.stop()
+        self.start("New.")
+        self.engine.response = b"late"
+        self.session.tick()
+        self.engine.response = b"new"
+        self.session.tick()
+        self.speaker.enqueue.assert_called_once_with(b"new")
+
+    def test_slow_multi_phrase_starts_immediately(self):
+        self.session.start(lambda: "First.\n\nSecond.", "Voice", 1.25)
+        self.await_result()
+        self.session.tick()
+        self.engine.response = b"ab"
+        self.session.tick()
+        self.speaker.enqueue.assert_called_once_with(b"ab")
 
     def test_late_audio_after_restart_is_discarded(self):
         self.start()

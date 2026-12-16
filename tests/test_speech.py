@@ -3,12 +3,13 @@ import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from speech import Engine, SAMPLE_RATE, VOICES, installed
 from speech.levels import loudness, normalize
 from speech.samples import SAMPLE
 from speech.setup import unpack
+from speech.tempo import speed_up
 
 
 class ProvisioningTests(unittest.TestCase):
@@ -60,6 +61,43 @@ class LevelTests(unittest.TestCase):
         self.assertLess(pcm[0], -20000)
         self.assertGreater(pcm[-1], 20000)
         self.assertGreater(max(pcm[-2400:-240]), 3000)
+
+
+class TempoTests(unittest.TestCase):
+    def test_all_speeds_and_direct_comparison(self):
+        engine = Engine.__new__(Engine)
+        engine._tts = Mock()
+        sound = engine._tts.generate.return_value
+        sound.sample_rate, sound.samples = SAMPLE_RATE, [0.1] * 100
+        with patch("speech.normalize", return_value=b"normal"), patch(
+                "speech.speed_up", return_value=b"fast") as adjust:
+            for rate in (0.75, 1, 1.25, 1.5, 1.75, 2):
+                adjust.reset_mock()
+                result = engine.synthesize("First word.", "Rosie", rate)
+                self.assertEqual(engine._tts.generate.call_args.kwargs["speed"], min(1.25, rate))
+                if rate <= 1.25:
+                    adjust.assert_not_called()
+                    self.assertEqual(result, b"normal")
+                else:
+                    adjust.assert_called_once_with(b"normal", rate / 1.25)
+                    self.assertEqual(result, b"fast")
+            self.assertEqual(engine.synthesize("First word.", "Rosie", 2, direct=True), b"normal")
+            self.assertEqual(engine._tts.generate.call_args.kwargs["speed"], 2)
+
+    def test_pitch_duration_and_independent_phrases(self):
+        tone = array("h", (round(9000 * math.sin(2 * math.pi * 440 * i / SAMPLE_RATE))
+                           for i in range(SAMPLE_RATE))).tobytes()
+        for factor in (1.2, 1.4, 1.6):
+            samples = array("h", speed_up(tone, factor))
+            self.assertAlmostEqual(len(samples) / SAMPLE_RATE, 1 / factor, delta=0.03)
+            cycles = sum(a <= 0 < b for a, b in zip(samples, samples[1:]))
+            self.assertAlmostEqual(cycles * SAMPLE_RATE / len(samples), 440, delta=4)
+            self.assertFalse(any(speed_up(bytes(len(tone)), factor)))
+
+    def test_bad_input(self):
+        for pcm, factor in ((b"", 1.6), (b"x", 1.2), (b"ab", 1), (b"ab", 2)):
+            with self.assertRaises(ValueError):
+                speed_up(pcm, factor)
 
 
 class SpeechTests(unittest.TestCase):

@@ -14,13 +14,15 @@ You’ll need **Windows x64** and an internet connection for setup. You can run 
 2. [Install uv](https://docs.astral.sh/uv/getting-started/installation/#winget) if you don’t already have it.
 3. Open the extracted folder and double-click **Setup.cmd**. Wait for it to finish.
 
-Setup installs two Python packages and downloads both [voice packs](THIRD_PARTY.md) (about 414 MB). It uses Python 3.12 with Tk and the Windows .NET Framework compiler. [uv downloads Python](https://docs.astral.sh/uv/guides/install-python/#automatic-python-downloads) if needed.
+Setup installs three Python packages (about 47 MB) and downloads both [voice packs](THIRD_PARTY.md) (about 414 MB). It uses Python 3.12 with Tk and the Windows .NET Framework compiler. [uv downloads Python](https://docs.astral.sh/uv/guides/install-python/#automatic-python-downloads) if needed.
 
 For a smaller download, open PowerShell in the extracted folder and run `.\Setup.cmd --kitten-only` in step 3. A fresh install gives you six voices (64 MB) with Rosie as the default. Run standard setup later to add Kokoro. If you already have both packs, this option leaves them in place.
 
 ## Start listening
 
 Double-click **Talk to Me.cmd**. When you see **Ready**, click **Preview**. A fresh standard install starts with Heart (US) at 2×. The first preview takes a few seconds to load. Stop playback to try a different voice or speed. The reader evens out the volume across voices. You can still adjust it while you listen.
+
+Above 1.25×, Talk to Me generates speech at 1.25× and speeds up the audio while preserving pitch. This helps keep the start of each phrase clear. Setup includes everything needed for faster playback.
 
 Minimize the reader and go back to your document.
 
@@ -58,7 +60,7 @@ To hear the same passage in each voice, open PowerShell in the project folder an
 .venv\Scripts\python.exe -m speech.gallery
 ```
 
-The gallery reuses existing recordings. If you made samples before the volume update, run `.venv\Scripts\python.exe -m speech.gallery --refresh` once to replace them. Your stars and notes stay in your browser.
+The gallery reuses existing recordings. If you made samples before the speed update, run `.venv\Scripts\python.exe -m speech.gallery --refresh` once to replace them. Your stars and notes stay in your browser.
 
 Open `out/Voice comparison.html` to switch voices, star favorites and take notes. The page includes a sentence at 1× and 2× and a longer passage at 2×. Export your notes before switching browsers or moving between the local file and the local server.
 

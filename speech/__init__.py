@@ -4,6 +4,7 @@ from pathlib import Path
 
 from . import kokoro
 from .levels import SAMPLE_RATE, normalize
+from .tempo import BASE_RATE, speed_up
 
 MODEL = Path(__file__).resolve().parents[1] / ".cache" / "voices" / "kitten-nano-en-v0_8-fp32"
 SHA256 = "16092117bfe591ddcd58d078e1454603b8e1caea46f85653b2c2efae76bd883e"
@@ -57,7 +58,7 @@ class Engine:
         # Bring the first inference and phonemizer setup out of the hotkey path.
         self.synthesize("Ready.", next(iter(VOICES)), 2)
 
-    def synthesize(self, text: str, voice: str, speed: float) -> bytes:
+    def synthesize(self, text: str, voice: str, speed: float, *, direct=False) -> bytes:
         if voice not in VOICES or not 0.75 <= speed <= 2:
             raise ValueError("Choose an available voice and a speed from 0.75 to 2.")
         if not text.strip() or len(text) > 220 or "\0" in text:
@@ -67,8 +68,11 @@ class Engine:
             if self._kokoro is None:
                 self._kokoro = kokoro.load()
             tts = self._kokoro
-        audio = tts.generate(text, sid=VOICES[voice], speed=speed)
+        # Fast model speech can swallow the first word. Keep direct mode for comparisons.
+        rate = speed if direct else min(BASE_RATE, speed)
+        audio = tts.generate(text, sid=VOICES[voice], speed=rate)
         samples = audio.samples
         if audio.sample_rate != SAMPLE_RATE or not samples:
             raise RuntimeError("No speech generated for this passage.")
-        return normalize(samples)
+        pcm = normalize(samples)
+        return speed_up(pcm, speed / rate) if speed > rate else pcm

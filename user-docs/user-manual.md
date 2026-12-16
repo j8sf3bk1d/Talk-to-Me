@@ -8,6 +8,8 @@ Use **Volume** while listening or paused. It changes only Talk to Me. Click **Mu
 
 ## Read a passage
 
+At 1.5×, 1.75× and 2×, the reader speeds up audio generated at 1.25×. It can take a little longer to start while it prepares the next phrase. If you hear gaps on a busy PC, try a lower speed. If you’ve just updated, run **Setup.cmd** once to install PyAV.
+
 Highlight the words you want to hear and press **Ctrl+Alt+R**. If you haven’t selected anything, the reader asks you to highlight a passage.
 
 - **Pause or resume** with **Ctrl+Alt+P**.

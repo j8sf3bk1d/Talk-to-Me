@@ -43,7 +43,7 @@ For [setup help](README.md#start-with-an-agent), use the prompt in the README. F
 | Change speech loudness | `speech/levels.py`, `tests/test_speech.py` | Check quiet and loud voices, peaks and first sound. [Refresh the comparison recordings](README.md#compare-recordings). |
 | Adjust volume or mute | `reader/__main__.py`, `reader/audio.py`, `tests/test_windows.py` | Change volume during playback and pause. Restore the last level after muting. Leave system volume alone. |
 | Fix an app-specific selection | [Capture contract](capture/README.md), `capture/Capture.cs` | No unrelated text, password content or clipboard writes |
-| Improve pacing or pauses | `reader/text.py`, `reader/session.py` | Preserve words, first sound and immediate stop |
+| Improve pacing or pauses | `reader/text.py`, `reader/session.py`, `speech/tempo.py` | Compare the first word at 1.25× and 2×. Check pitch, gaps, startup and immediate stop. |
 | Compare voice models | `speech/__init__.py`, `speech/kokoro.py`, [third-party sources](THIRD_PARTY.md) | Compare the same words at 1× and 2× and check model provenance and local execution |
 
 ## Check your change
