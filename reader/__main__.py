@@ -40,9 +40,9 @@ class Reader:
     def __init__(self, root):
         self.root = root
         self.keys = Hotkeys()
-        self.session = Session(Renderer(), Speaker())
-        self.state = None
         self.voice, self.speed, self.volume, self.muted = preferences()
+        self.session = Session(Renderer(self.voice), Speaker())
+        self.state = None
         self.session.speaker.set_volume(0 if self.muted else self.volume)
         self.save_timer = None
         self.build()

@@ -36,7 +36,7 @@ if installed(optional=True):
 
 
 class Engine:
-    def __init__(self):
+    def __init__(self, initial_voice=None):
         if not installed():
             raise RuntimeError("Voice files missing. Run python -m speech.setup.")
 
@@ -56,7 +56,14 @@ class Engine:
         self._kokoro = None
         self._tts = sherpa.OfflineTts(config)
         # Bring the first inference and phonemizer setup out of the hotkey path.
-        self.synthesize("Ready.", next(iter(VOICES)), 2)
+        try:
+            self.synthesize("Ready.", initial_voice or next(iter(VOICES)), 2)
+        except (RuntimeError, OSError, ValueError):
+            # A damaged optional pack should still let the user choose Kitten.
+            if initial_voice not in kokoro.VOICES:
+                raise
+            self._kokoro = None
+            self.synthesize("Ready.", next(iter(VOICES)), 2)
 
     def synthesize(self, text: str, voice: str, speed: float, *, direct=False) -> bytes:
         if voice not in VOICES or not 0.75 <= speed <= 2:

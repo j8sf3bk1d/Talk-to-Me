@@ -20,7 +20,7 @@ For a smaller download, open PowerShell in the extracted folder and run `.\Setup
 
 ## Start listening
 
-Double-click **Talk to Me.cmd**. When you see **Ready**, click **Preview**. A fresh standard install starts with Heart (US) at 2×. The first preview takes a few seconds to load. Stop playback to try a different voice or speed. The reader evens out the volume across voices. You can still adjust it while you listen.
+Double-click **Talk to Me.cmd**. When you see **Ready**, click **Preview**. A fresh standard install starts with Heart (US) at 2×. The reader warms up your selected voice before it shows **Ready**. This can take a few seconds. Stop playback to try a different voice or speed. The reader evens out the volume across voices. You can still adjust it while you listen.
 
 Above 1.25×, Talk to Me generates speech at 1.25× and speeds up the audio while preserving pitch. This helps keep the start of each phrase clear. Setup includes everything needed for faster playback.
 

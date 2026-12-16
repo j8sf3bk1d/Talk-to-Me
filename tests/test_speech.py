@@ -64,6 +64,17 @@ class LevelTests(unittest.TestCase):
 
 
 class TempoTests(unittest.TestCase):
+    def test_worker_warms_selected_voice_and_recovers_from_optional_pack_failure(self):
+        with patch("speech.installed", return_value=True), patch("sherpa_onnx.OfflineTts"), \
+                patch("sherpa_onnx.OfflineTtsConfig") as config, patch.object(Engine, "synthesize") as synth:
+            config.return_value.validate.return_value = True
+            Engine("Heart (US)")
+            synth.assert_called_once_with("Ready.", "Heart (US)", 2)
+            synth.reset_mock()
+            synth.side_effect = [RuntimeError("invalid pack"), b"ok"]
+            Engine("Heart (US)")
+            self.assertEqual([call.args[1] for call in synth.call_args_list], ["Heart (US)", "Rosie"])
+
     def test_all_speeds_and_direct_comparison(self):
         engine = Engine.__new__(Engine)
         engine._tts = Mock()

@@ -9,14 +9,14 @@ from time import monotonic
 from .text import phrases
 
 
-def render(pipe):
+def render(pipe, initial_voice):
     # Native tokenization errors may include text. Silence the model's
     # diagnostic stream in this child only, including under pythonw.
     with open(os.devnull, "wb") as sink:
         os.dup2(sink.fileno(), 2)
     from speech import Engine
 
-    engine = Engine()
+    engine = Engine(initial_voice)
     pipe.send(None)
     while True:
         try:
@@ -35,9 +35,9 @@ def render(pipe):
 class Renderer:
     """One warm process, one phrase in flight. No model call can hold Tk's GIL."""
 
-    def __init__(self):
+    def __init__(self, initial_voice=None):
         self.pipe, child = Pipe()
-        self.process = Process(target=render, args=(child,), daemon=True)
+        self.process = Process(target=render, args=(child, initial_voice), daemon=True)
         self.process.start()
         child.close()
         self.ready = False
